@@ -9,7 +9,8 @@ services:
       - "3000:3000"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      # bun ada di image produksi (oven/bun); curl hanya ada di tahap build -> healthcheck lama selalu gagal (2026-12-08)
+      test: ["CMD", "bun", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s      # cek setiap 30 detik
       timeout: 5s        # timeout per cek 5 detik
       retries: 3         # gagal 3x dianggap unhealthy
